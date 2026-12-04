@@ -18,6 +18,7 @@ The playbook's "3x3x3": three people build three paths in three months. Its MVP 
   - CI failure triage (read-only);
   - vulnerability remediation (MRs), in that order;
   - for **one pilot team**, on `<2–5>` repos.
+- **Pick pilot repos that agents can succeed in:** good test coverage, fast CI, loose coupling. [DORA 2025](https://blog.google/technology/developers/dora-report-2025/) calls AI an "amplifier" of existing practices, and [Spotify](https://engineering.atspotify.com/2026/6/code-with-claude-coding-is-no-longer-the-constraint) reports agents do measurably worse in fragmented codebases. A pilot on a repo with weak tests measures the repo, not the platform.
 - Model access through the gateway, or directly with workload identity if the gateway isn't ready (record that as debt).
 - Run records as structured logs; basic dashboards.
 - Diff-policy CI job; harness managed settings and hooks.
@@ -75,3 +76,8 @@ Adds the book's three production-readiness layers.
 - Raising volume to show adoption while acceptance or review time is getting worse.
 - Letting each team bring its own harness, keys and config. That rebuilds the laptop situation this platform replaces.
 - Measuring MRs opened or tokens used instead of accepted outcomes.
+- Relying on prompt-level guardrails ("don't touch CI config") instead of infrastructure ones (diff policy, missing credentials, egress policy). Prompt instructions are not a control.
+- Running agents on laptops or on shared CI runners. Laptops are [Ona's](https://ona.com/guides/background-agents) (vendor) "false summit": individuals speed up, the organization doesn't. Shared runners let an agent job reach caches and credentials that release jobs use.
+- Unconditional global rules that load into every run and fill the context window. Scope rules to paths and directories.
+- Oversized tool sets. Give each path the smallest set of tools and MCP servers it needs (Stripe's "smaller box").
+- Unbounded CI loops. Cap the rounds ([Stripe](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) allows two) and hand the failure to a human after that.

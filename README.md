@@ -21,7 +21,7 @@ Everything else follows from this rule. Most of the safety comes from the platfo
 | 04 | [Path: vulnerability remediation](04-path-vulnerability-remediation.md) | A full write path (the agent opens MRs) |
 | 05 | [Path: read-only MR review](05-path-mr-review.md) | A full read-only path (the agent only comments) |
 | 06 | [Threat model](06-threat-model.md) | Assets, trust boundaries, threats, controls, NIST 800-53 mapping |
-| 07 | [Reference architecture](07-reference-architecture.md) | Planes, components, two deployment shapes, Kubernetes baseline |
+| 07 | [Reference architecture](07-reference-architecture.md) | Planes, components, deployment shapes, Kubernetes baseline |
 | 08 | [Identity and access](08-identity-and-access.md) | Workload identity, on-behalf-of, bot accounts, attribution chain |
 | 09 | [Policy](09-policy.md) | Layers of policy from harness to merge, kill switch, budgets |
 | 10 | [State, observability and evaluation](10-state-observability-evaluation.md) | Run records, traces, metrics, offline and online evals |
@@ -42,7 +42,17 @@ From ***Thinking in Platforms*** (von Grünberg and Galante) and its companion p
 
 From von Grünberg's "Four levels of agentic software development":
 
-- **Levels 1–4:** human in the loop, human on the loop, human as orchestrator, fully autonomous. These docs target Level 2 (see 01).
+- **Levels 1–4:** human in the loop, human on the loop, human as orchestrator, fully autonomous. These docs target Level 2 (see 01). Other frameworks use "level" and "scope" differently; 01 has a crosswalk.
+
+Other labels vendors use for what these docs call an ADP (treat them as the same idea when reading their material):
+
+- **Agent control plane** ([OpenHands](https://openhands.dev/blog/openhands-enterprise-agent-control-plane)) and **Agentic Engineering Platform** ([Port, via SiliconANGLE](https://siliconangle.com/2025/12/11/port-nets-100m-turn-developer-portal-agentic-ai-hub/)): vendor product categories for the governance and dispatch layer.
+- **Software factory** ([Ona, vendor](https://ona.com/guides/background-agents)): the last stage of Ona's model, after code assistants and background agents. Ona calls stopping at code assistants a **"false summit"**. These docs use the same argument against laptop-only adoption: the organization gets no shared isolation, identity or measurement (01).
+
+From the draft NIST SSDF v1.2 (SP 800-218 Rev. 1, initial public draft; the AI wording so far appears only in [briefing slides](https://csrc.nist.gov/csrc/media/Presentations/2026/ssdf-and-devsecops-project-updates/images-media/20260520-Ogata-SSDF-DevSecOps.pdf)):
+
+- **AI as code producer:** the agent writes code that humans and the pipeline then check. Controls apply to the agent-authored change: gates, diff policy, review, attribution.
+- **AI as process participant:** the agent operates part of the pipeline itself ("autonomous agents for build orchestration, testing, and deployment"). Controls apply to the agent as an actor: identity, privileges, logging. Write paths here put agents in the first role; read-only paths such as MR review and CI triage are closer to the second.
 
 Terms these docs add:
 
@@ -63,4 +73,11 @@ Terms these docs add:
   - [CNCF: Why sandboxing your agent is not enough](https://www.cncf.io/blog/2026/07/07/why-sandboxing-your-agent-is-not-enough/)
   - [CNCF: The case for a cloud native agent harness](https://cncf.io/blog/2026/09/28/the-case-for-a-cloud-native-agent-harness)
   - [Qovery: sandboxing vs deployment governance](https://www.qovery.com/blog/openshell-cncf-agent-sandbox-vs-deployment-governance)
+- **Category names (vendor):**
+  - [Ona: background agents and the "false summit"](https://ona.com/guides/background-agents)
+  - [OpenHands: enterprise agent control plane](https://openhands.dev/blog/openhands-enterprise-agent-control-plane)
+  - [SiliconANGLE: Port as an "Agentic Engineering Platform"](https://siliconangle.com/2025/12/11/port-nets-100m-turn-developer-portal-agentic-ai-hub/)
+- **Standards (draft):**
+  - [NIST SSDF v1.2 (SP 800-218 Rev. 1), initial public draft](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd)
+  - [NIST SSDF and DevSecOps project update (briefing slides)](https://csrc.nist.gov/csrc/media/Presentations/2026/ssdf-and-devsecops-project-updates/images-media/20260520-Ogata-SSDF-DevSecOps.pdf)
 - **Tool sources:** listed in each ADR.

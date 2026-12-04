@@ -24,6 +24,16 @@ Agents are another kind of platform user. They do recurring work through **gover
 | 3. Human as orchestrator | Sets policy; signals start runs; low-risk outcomes advance on policy | Later, only for specific outcomes whose metrics justify it (see 12) |
 | 4. Fully autonomous | Designs guardrails only | Out of scope |
 
+### Autonomy crosswalk
+
+"Level 2" means different things in different frameworks. State the mapping when talking to auditors or vendors:
+
+| Framework | Equivalent of these docs' Level 2 | Note |
+|---|---|---|
+| von Grünberg, four levels | Level 2, human on the loop | The source of these docs' levels |
+| [AWS Agentic AI Security Scoping Matrix](https://aws.amazon.com/blogs/security/the-agentic-ai-security-scoping-matrix-a-framework-for-securing-autonomous-ai-systems) | **Scope 2 (prescribed agency)** at the merge boundary; **Scope 3 (supervised agency)** inside the sandbox | The agent acts freely inside its sandbox, but nothing leaves it except through a human-approved MR |
+| [Knight Institute levels of autonomy](https://knightcolumbia.org/content/levels-of-autonomy-for-ai-agents-1) | **Not** "L2 collaborator" | Knight's L2 means the human and agent plan and execute together: an interactive mode, not a background path |
+
 ## Goals
 
 - **G1:** Run agent work in isolated, short-lived, attributable sandboxes, never on shared or personal credentials.
@@ -43,14 +53,15 @@ Agents are another kind of platform user. They do recurring work through **gover
 ## Principles
 
 1. **Proposals, not actions.** Git is the only write path. Agents get no deploy or cluster-admin credentials.
-2. **Deterministic gates around probabilistic steps.** Use the agent only for the steps that need judgment. Where a script or bot does the job (Renovate, Dependabot, codemods), use the script or bot.
-3. **Treat every input as untrusted.** Issues, diffs, changelogs, scan output and web pages can carry prompt injection. Design as if injection succeeds, and limit what a successful injection can do.
-4. **Least privilege per run.** Credentials are short-lived, scoped to the path and preferably never visible to the agent. Network egress is denied by default.
-5. **Everything is attributable.** Every run has an identity, a principal it acts for, and an append-only record.
-6. **Validation before scale.** Don't raise volume until CI and reviewers can absorb it (see 11).
-7. **Extend the platform you have.** Reuse identity, policy, CI, registry and observability.
-8. **The model is replaceable.** Put model access behind a gateway, and pin model versions per path version.
-9. **Measure outcomes, not activity.** Count merged fixes and time saved, not tokens or MRs opened.
+2. **Isolation licenses autonomy.** The environment, not per-action prompts, bounds the blast radius. Inside a sandbox with no production access, no real user data and no open egress, the agent doesn't need a human to approve each command; the human decision moves to the MR. Organizations running agents at scale drop per-action approvals for this reason ([Stripe](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2)). If a path needs per-action approval to be safe, fix its isolation instead.
+3. **Deterministic gates around probabilistic steps.** Use the agent only for the steps that need judgment. Where a script or bot does the job (Renovate, Dependabot, codemods), use the script or bot.
+4. **Treat every input as untrusted.** Issues, diffs, changelogs, scan output and web pages can carry prompt injection. Design as if injection succeeds, and limit what a successful injection can do.
+5. **Least privilege per run.** Credentials are short-lived, scoped to the path and preferably never visible to the agent. Network egress is denied by default.
+6. **Everything is attributable.** Every run has an identity, a principal it acts for, and an append-only record.
+7. **Validation before scale.** Don't raise volume until CI and reviewers can absorb it (see 11).
+8. **Extend the platform you have.** Reuse identity, policy, CI, registry and observability.
+9. **The model is replaceable.** Put model access behind a gateway, and pin model versions per path version.
+10. **Measure outcomes, not activity.** Count merged fixes and time saved, not tokens or MRs opened.
 
 ## Success measures
 
@@ -62,6 +73,14 @@ Agents are another kind of platform user. They do recurring work through **gover
 | Human minutes per accepted MR | `< <baseline manual time>` |
 | Cost per accepted outcome | `< <budget>` |
 | Runs with a complete attribution chain | 100% |
+| Merged outcomes per week per path (throughput) | `<target>`, with review time per MR not rising |
+
+Optimize for **throughput, not speed**: merged, surviving outcomes per unit of human attention, not how fast a single run finishes ([PlatformCon 2026](https://2026.platformcon.com/sessions/architecting-agentic-development-platforms)). Faster generation that lengthens review is a net loss.
+
+**Not success measures:**
+
+- **Share of code written by AI.** It counts activity, not outcomes, and rises as easily with rework as with value.
+- **Self-reported speedup.** In a randomized trial, experienced developers using AI were 19% slower, and the 2026 follow-up could not produce a reliable estimate ([METR](https://metr.org/blog/2026-02-24-uplift-update/)). Telemetry from one vendor shows high-AI teams merging 98% more PRs while review time rises 91% ([Faros, vendor-reported](https://www.faros.ai/blog/ai-productivity-paradox-report-2025)), so volume alone can hide a growing review queue.
 
 ## Assumptions
 
